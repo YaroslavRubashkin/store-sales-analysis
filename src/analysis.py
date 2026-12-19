@@ -1,4 +1,5 @@
 import os
+import numpy as np
 from load_data import load_sales_data
 
 
@@ -36,6 +37,20 @@ def save_answers(filepath: str, lines: list[str]) -> None:
         f.write("\n".join(lines) + "\n")
 
 
+def run_numpy_analysis(data: list[dict], revenues: list[float]) -> None:
+    print("\n--- Блок NumPy ---")
+    values = np.array(revenues)
+    print("Форма массива выручки (shape):", values.shape)
+    print(f"Среднее: {values.mean():.2f}, Максимум: {values.max():.2f}")
+
+    above_average = values[values > values.mean()]
+    print("Заказов выше среднего:", len(above_average))
+
+    table = np.array([[row["price"], row["quantity"]] for row in data])
+    print("Форма таблицы [price, quantity]:", table.shape)
+    print("Первые 3 строки и 2 столбца:\n", table[:3, :2])
+
+
 def main():
     data = load_sales_data("data/source.csv")
     revenues = calculate_revenue_list(data)
@@ -61,6 +76,7 @@ def main():
         print(line)
 
     save_answers("results/answers.txt", report_lines)
+    run_numpy_analysis(data, revenues)
 
 
 if __name__ == "__main__":
