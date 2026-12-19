@@ -1,5 +1,6 @@
 import os
 import numpy as np
+import matplotlib.pyplot as plt
 from load_data import load_sales_data
 
 
@@ -51,6 +52,56 @@ def run_numpy_analysis(data: list[dict], revenues: list[float]) -> None:
     print("Первые 3 строки и 2 столбца:\n", table[:3, :2])
 
 
+def build_charts(data: list[dict], by_month: dict[str, float], by_category: dict[str, float], revenues: list[float]) -> None:
+    os.makedirs("charts", exist_ok=True)
+
+    # 1. Линейный график по месяцам
+    months = sorted(by_month.keys())
+    month_vals = [by_month[m] for m in months]
+    fig, ax = plt.subplots(figsize=(9, 4))
+    ax.plot(months, month_vals, marker="o", color="#2563eb", linewidth=2)
+    ax.set_title("Динамика выручки по месяцам (2026)")
+    ax.set_xlabel("Месяц")
+    ax.set_ylabel("Выручка, руб.")
+    plt.xticks(rotation=45)
+    fig.savefig("charts/monthly_revenue.png", dpi=160, bbox_inches="tight")
+    plt.close(fig)
+
+    # 2. Столбчатая диаграмма по категориям (ось Y с нуля)
+    cats = list(by_category.keys())
+    cat_vals = [by_category[c] for c in cats]
+    fig, ax = plt.subplots(figsize=(7, 4))
+    ax.bar(cats, cat_vals, color="#10b981")
+    ax.set_ylim(bottom=0)
+    ax.set_title("Выручка по категориям товаров")
+    ax.set_xlabel("Категория")
+    ax.set_ylabel("Выручка, руб.")
+    fig.savefig("charts/by_category.png", dpi=160, bbox_inches="tight")
+    plt.close(fig)
+
+    # 3. Гистограмма распределения выручки с заказа
+    fig, ax = plt.subplots(figsize=(7, 4))
+    ax.hist(revenues, bins=15, color="#f59e0b", edgecolor="black")
+    ax.set_title("Распределение суммы заказа (выручки)")
+    ax.set_xlabel("Выручка с заказа, руб.")
+    ax.set_ylabel("Количество заказов")
+    fig.savefig("charts/revenue_hist.png", dpi=160, bbox_inches="tight")
+    plt.close(fig)
+
+    # 4. Точечный график (scatter): цена vs количество
+    prices = [row["price"] for row in data]
+    quantities = [row["quantity"] for row in data]
+    fig, ax = plt.subplots(figsize=(7, 4))
+    ax.scatter(prices, quantities, alpha=0.7, color="#8b5cf6")
+    ax.set_title("Зависимость количества товара от цены")
+    ax.set_xlabel("Цена за единицу, руб.")
+    ax.set_ylabel("Количество, шт.")
+    fig.savefig("charts/price_vs_quantity.png", dpi=160, bbox_inches="tight")
+    plt.close(fig)
+
+    print("\nВсе 4 графика успешно сохранены в папку charts/!")
+
+
 def main():
     data = load_sales_data("data/source.csv")
     revenues = calculate_revenue_list(data)
@@ -77,7 +128,9 @@ def main():
 
     save_answers("results/answers.txt", report_lines)
     run_numpy_analysis(data, revenues)
+    build_charts(data, by_month, by_category, revenues)
 
 
 if __name__ == "__main__":
     main()
+
