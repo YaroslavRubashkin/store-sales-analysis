@@ -17,3 +17,18 @@
 1. Убедитесь, что установлены библиотеки `numpy` и `matplotlib`:
    ```bash
    pip install numpy matplotlib
+
+2. Запустите скрипт анализа из корневой папки проекта:
+
+```bash
+python src/analysis.py
+```
+
+После запуска программа выведет расчёты в консоль, обновит файл `results/answers.txt` и сохранит 4 графика в папку `charts/`.
+
+## Дашборд Yandex DataLens
+
+Интерактивный дашборд доступен по публичной ссылке (открывается без входа в аккаунт):  
+https://datalens.yandex/5osnnzcoe96mn?_share_link=public
+
+Также ссылка продублирована в файле `dashboard/LINK.txt`, а скриншот дашборда находится в `dashboard/dashboard.png`.
